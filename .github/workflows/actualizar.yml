@@ -1,1 +1,45 @@
+name: Actualizar Normativa 26/27
 
+on:
+  schedule:
+    - cron: '0 8,14 * * *' # Se ejecuta solo todos los días a las 8:00 y 14:00 UTC
+  workflow_dispatch: # Te permite lanzarlo manualmente cuando quieras
+
+permissions:
+  contents: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Consultar resoluciones oficiales con Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          node -e '
+          const fs = require("fs");
+          async function run() {
+            const prompt = `Busca en internet las últimas resoluciones oficiales publicadas en 2026 por la Consejería de Desarrollo Educativo y Formación Profesional de la Junta de Andalucía (eAprendizaje, BOJA, portal CED) sobre Programas Educativos 2026/2027. Devuelve ÚNICAMENTE un JSON válido con formato {"ultimaActualizacion": "${new Date().toLocaleDateString("es-ES")}", "resoluciones": [{"planId": "id", "titulo": "...", "referencia": "...", "fecha": "DD/MM/2026", "timestamp": 20261213, "plazo": "...", "resumen": "...", "url": "https://..."}]}. Los planId válidos son: bienestar_emocional, bibliotecas_escolares, codigo_escuela_40, plan_actuacion_digital, educacion_inclusiva, educacion_inclusiva_plus, plan_apertura, plan_igualdad, habitos_saludables, aldea, conred, ada, comunica, auladjaque, programas_culturales, vivir_patrimonio, emprendimiento, stem, escuela_espacio_paz, fenix, practicum, pebif, mas_deporte, mediadores_salud, frutas_leche, red_epsa, ecoescuelas, aulas_verdes, investiga_descubre, pinpivmat, proyectos_aps, comunidades_aprendizaje, refuerzo_estival, proa_andalucia, pacto_estado, mas_equidad, prex, picassomob, aulas_confucio, intercambios_escolares, red_radios, torneo_debate.`;
+            const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${process.env.GEMINI_API_KEY}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], tools: [{ google_search: {} }] })
+            });
+            const data = await res.json();
+            const text = data.candidates?.[0]?.content?.parts?.[0]?.text || "";
+            const match = text.match(/\{[\s\S]*\}/);
+            if (match) {
+              JSON.parse(match[0]); // Valida que sea JSON correcto
+              fs.writeFileSync("normativa.json", match[0]);
+            }
+          }
+          run();
+          '
+      - name: Guardar cambios en el repositorio
+        run: |
+          git config user.name "GitHub Action"
+          git config user.email "action@github.com"
+          git add normativa.json
+          git commit -m "Actualización automática de normativa" || exit 0
+          git push
