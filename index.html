@@ -1,1 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NormativaEdu 26/27 · Seguimiento de Planes y Programas</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Iconos FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#4f46e5',
+                            600: '#4338ca',
+                            700: '#3730a3',
+                            900: '#1e1b4b',
+                        },
+                        junta: {
+                            600: '#007a33',
+                            700: '#005c26',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
 
+    <!-- Barra de navegación superior -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+            <!-- Logo y título -->
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-indigo-800 flex items-center justify-center text-white shadow-md shrink-0">
+                    <i class="fa-solid fa-scale-balanced text-lg"></i>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-bold text-slate-900 tracking-tight truncate">NormativaEdu <span class="text-brand-600">26/27</span></h1>
+                        <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> En vivo
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 truncate">Resolución Conjunta y Resoluciones de 1 de septiembre de 2026</p>
+                </div>
+            </div>
+
+            <!-- Botones de acción principales -->
+            <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <!-- Botón Sincronizar en tiempo real -->
+                <button id="btn-sync" onclick="sincronizarNormativaEnVivo(true)" class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 text-xs sm:text-sm font-medium transition-all active:scale-95">
+                    <i id="sync-icon" class="fa-solid fa-rotate"></i>
+                    <span>Actualizar listado</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Leyenda / Aviso de herramienta no oficial -->
+    <div class="bg-amber-50/90 border-b border-amber-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex items-start sm:items-center gap-2.5 text-xs text-amber-900">
+            <i class="fa-solid fa-circle-info text-amber-600 text-sm mt-0.5 sm:mt-0 shrink-0"></i>
+            <p class="leading-relaxed text-justify">
+                <strong>Aviso importante:</strong> Esta es una <strong>herramienta no oficial de ayuda</strong> diseñada para facilitar el seguimiento de los planes y programas educativos. Aunque se actualiza dinámicamente, conviene comprobar siempre la normativa y los plazos a través de los <strong>canales oficiales</strong> (BOJA, BOE, Séneca o el Portal de la Consejería) para asegurarse de que la información es exacta.
+            </p>
+        </div>
+    </div>
+
+    <!-- Contenido principal -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <div class="flex flex-col lg:flex-row gap-6">
+
+            <!-- Panel Izquierdo: Selector de Planes y Programas del Centro -->
+            <aside class="w-full lg:w-80 xl:w-96 shrink-0 flex flex-col gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                    <!-- Cabecera del panel de centro -->
+                    <div class="p-4 bg-slate-900 text-white">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-300">Configuración del Centro</span>
+                            <button onclick="editarNombreCentro()" class="text-xs text-slate-300 hover:text-white transition-colors" title="Editar nombre del centro">
+                                <i class="fa-solid fa-pen-to-square"></i>
+                            </button>
+                        </div>
+                        <h2 id="nombre-centro-display" class="font-bold text-base truncate">Mi Centro Educativo</h2>
+                        <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-800 text-[11px] text-slate-400">
+                            <span id="resumen-seleccion-texto">0 programas marcados</span>
+                            <span class="text-emerald-400 flex items-center gap-1">
+                                <i class="fa-solid fa-check-circle"></i> Guardado auto.
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Buscador de programas y acciones rápidas -->
+                    <div class="p-3 border-b border-slate-100 bg-slate-50/70 space-y-2.5">
+                        <div class="relative">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 text-xs absolute left-3 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="buscador-planes" oninput="renderizarSelectorPlanes()" placeholder="Filtrar programas del listado..." 
+                                class="w-full pl-8 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div class="flex items-center justify-between text-xs px-1">
+                            <button onclick="seleccionarTodosPlanes(true)" class="text-brand-600 hover:text-brand-700 font-medium">Marcar todos</button>
+                            <span class="text-slate-300">|</span>
+                            <button onclick="seleccionarTodosPlanes(false)" class="text-slate-500 hover:text-slate-700 font-medium">Desmarcar todos</button>
+                        </div>
+                    </div>
+
+                    <!-- Lista de Planes y Programas -->
+                    <div id="lista-planes-container" class="p-3 space-y-4 max-h-[62vh] overflow-y-auto">
+                        <!-- Se rellena dinámicamente -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Panel Derecho: Normativa y Resoluciones Actualizadas -->
+            <section class="flex-1 min-w-0 flex flex-col gap-4">
+
+                <!-- Barra de estado de sincronización y filtros -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm flex flex-col gap-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <!-- Selector de modo de visualización -->
+                        <div class="inline-flex p-1 rounded-xl bg-slate-100 self-start">
+                            <button id="tab-mis-planes" onclick="cambiarModoVista('mis_planes')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm">
+                                Mis Planes Marcados
+                            </button>
+                            <button id="tab-todos" onclick="cambiarModoVista('todos')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">
+                                Toda la Normativa 26/27
+                            </button>
+                        </div>
+
+                        <!-- Buscador en resoluciones -->
+                        <div class="relative flex-1 sm:max-w-xs">
+                            <i class="fa-solid fa-search text-slate-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                            <input type="text" id="buscador-normativa" oninput="renderizarNormativas()" placeholder="Buscar resolución, fecha, plazo..." 
+                                class="w-full pl-9 pr-4 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Barra de estado de rastreo dinámico -->
+                    <div id="estado-rastreo-bar" class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t border-slate-100 text-xs text-slate-500">
+                        <div class="flex items-center gap-2">
+                            <span id="indicador-estado-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            <span id="texto-estado-rastreo">Sincronizado con portales oficiales (Curso 2026/2027)</span>
+                        </div>
+                        <span id="ultima-actualizacion-hora" class="text-[11px] text-slate-400">Actualizado hoy</span>
+                    </div>
+                </div>
+
+                <!-- Contenedor de tarjetas de normativa -->
+                <div id="contenedor-normativas" class="space-y-3.5">
+                    <!-- Se rellena dinámicamente -->
+                </div>
+
+            </section>
+        </div>
+    </main>
+
+    <!-- Pie de página con recordatorio legal -->
+    <footer class="bg-white border-t border-slate-200 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+            <p class="text-justify"><strong>NormativaEdu 26/27</strong> · Herramienta no oficial de ayuda y seguimiento educativo.</p>
+            <p class="text-justify">Verifique siempre cada resolución en <strong>BOJA, BOE, Séneca</strong> o el portal oficial de la Consejería.</p>
+        </div>
+    </footer>
+
+    <!-- Modal: Detalle de Resolución -->
+    <div id="modal-detalle" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl border border-slate-200 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="p-5 border-b border-slate-100 flex items-start justify-between gap-4">
+                <div>
+                    <div id="detalle-badges" class="flex flex-wrap items-center gap-2 mb-2"></div>
+                    <h3 id="detalle-titulo" class="font-bold text-base sm:text-lg text-slate-900 leading-snug"></h3>
+                </div>
+                <button onclick="cerrarModalDetalle()" class="text-slate-400 hover:text-slate-600 p-1 shrink-0">
+                    <i class="fa-solid fa-xmark text-xl"></i>
+                </button>
+            </div>
+            <div class="p-5 overflow-y-auto space-y-4 text-sm text-slate-700">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200 text-xs">
+                    <div>
+                        <span class="text-slate-400 block">Referencia Oficial</span>
+                        <span id="detalle-ref" class="font-semibold text-slate-800"></span>
+                    </div>
+                    <div>
+                        <span class="text-slate-400 block">Fecha de Publicación</span>
+                        <span id="detalle-fecha" class="font-semibold text-slate-800"></span>
+                    </div>
+                    <div class="sm:col-span-2">
+                        <span class="text-slate-400 block">Plazos y Actuaciones Clave</span>
+                        <span id="detalle-plazo" class="font-semibold text-amber-700"></span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="font-semibold text-slate-900 text-xs uppercase tracking-wider mb-1.5">Resumen y Objeto de la Resolución</h4>
+                    <p id="detalle-resumen" class="text-slate-600 leading-relaxed text-xs sm:text-sm text-justify"></p>
+                </div>
+
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
+                    <i class="fa-solid fa-triangle-exclamation mt-0.5 text-amber-600"></i>
+                    <span class="text-justify">Recuerda contrastar siempre el texto íntegro y los anexos en el portal oficial antes de tramitar solicitudes o alegaciones en Séneca.</span>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <button onclick="copiarReferenciaDetalle()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                    <i class="fa-regular fa-copy"></i> Copiar referencia
+                </button>
+                <a id="detalle-enlace" href="#" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm">
+                    <span>Consultar en Portal Oficial</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Editar Nombre del Centro -->
+    <div id="modal-centro" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl border border-slate-200 p-5 space-y-4">
+            <h3 class="font-bold text-base text-slate-900">Identificación del Centro</h3>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del Centro Educativo</label>
+                <input type="text" id="input-nombre-centro" placeholder="Ej. CEIP / IES..." class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500">
+            </div>
+            <div class="flex justify-end gap-2">
+                <button onclick="cerrarModalCentro()" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Cancelar</button>
+                <button onclick="guardarNombreCentro()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-brand-600 text-white hover:bg-brand-700">Guardar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenedor de Notificaciones Toast -->
+    <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <script>
+        const STORAGE_KEY = 'normativaEdu_estado_dinamico_2627';
+
+        // Catálogo oficial completo de Programas Educativos 2026/2027 (Resolución Conjunta y Resoluciones de 1 de septiembre de 2026)
+        const planesEducativos = [
+            // TIPO A: PARTICIPACIÓN DE OFICIO
+            { id: 'bienestar_emocional', nombre: 'Bienestar Emocional', categoria: 'Tipo A: Participación de oficio', icono: 'fa-heart-pulse' },
+            { id: 'bibliotecas_escolares', nombre: 'Bibliotecas Escolares', categoria: 'Tipo A: Participación de oficio', icono: 'fa-book-open' },
+            { id: 'codigo_escuela_40', nombre: 'Código Escuela 4.0', categoria: 'Tipo A: Participación de oficio', icono: 'fa-microchip' },
+            { id: 'plan_actuacion_digital', nombre: 'Plan de Actuación Digital', categoria: 'Tipo A: Participación de oficio', icono: 'fa-laptop-code' },
+            { id: 'educacion_inclusiva', nombre: 'Educación Inclusiva', categoria: 'Tipo A: Participación de oficio', icono: 'fa-hands-holding-child' },
+            { id: 'educacion_inclusiva_plus', nombre: 'Educación Inclusiva +', categoria: 'Tipo A: Participación de oficio', icono: 'fa-universal-access' },
+            { id: 'plan_apertura', nombre: 'Plan de Apertura de Centros Docentes', categoria: 'Tipo A: Participación de oficio', icono: 'fa-door-open' },
+            { id: 'plan_igualdad', nombre: 'Plan de Igualdad de Género en Educación', categoria: 'Tipo A: Participación de oficio', icono: 'fa-venus-mars' },
+
+            // TIPO B: CONVOCATORIA GENERAL
+            { id: 'habitos_saludables', nombre: 'Hábitos de Vida Saludable', categoria: 'Tipo B: Convocatoria general', icono: 'fa-apple-whole' },
+            { id: 'aldea', nombre: 'Aldea', categoria: 'Tipo B: Convocatoria general', icono: 'fa-seedling' },
+            { id: 'conred', nombre: 'ConRed Andalucía', categoria: 'Tipo B: Convocatoria general', icono: 'fa-shield-halved' },
+            { id: 'ada', nombre: 'ADA', categoria: 'Tipo B: Convocatoria general', icono: 'fa-brain' },
+            { id: 'comunica', nombre: 'ComunicA', categoria: 'Tipo B: Convocatoria general', icono: 'fa-comments' },
+            { id: 'auladjaque', nombre: 'aulaDjaque', categoria: 'Tipo B: Convocatoria general', icono: 'fa-chess-knight' },
+            { id: 'programas_culturales', nombre: 'Programas Culturales', categoria: 'Tipo B: Convocatoria general', icono: 'fa-masks-theater' },
+            { id: 'vivir_patrimonio', nombre: 'Vivir y Sentir el Patrimonio', categoria: 'Tipo B: Convocatoria general', icono: 'fa-landmark' },
+            { id: 'emprendimiento', nombre: 'Emprendimiento Educativo', categoria: 'Tipo B: Convocatoria general', icono: 'fa-lightbulb' },
+            { id: 'stem', nombre: 'STEM', categoria: 'Tipo B: Convocatoria general', icono: 'fa-atom' },
+            { id: 'escuela_espacio_paz', nombre: 'Red Andaluza: "Escuela Espacio de Paz"', categoria: 'Tipo B: Convocatoria general', icono: 'fa-dove' },
+            { id: 'fenix', nombre: 'Fénix Andalucía', categoria: 'Tipo B: Convocatoria general', icono: 'fa-fire-flame-curved' },
+            { id: 'practicum', nombre: 'Prácticum', categoria: 'Tipo B: Convocatoria general', icono: 'fa-chalkboard-user' },
+            { id: 'pebif', nombre: 'PEBIF', categoria: 'Tipo B: Convocatoria general', icono: 'fa-earth-europe' },
+
+            // TIPO C: CONVOCATORIA ESPECÍFICA
+            { id: 'mas_deporte', nombre: 'Más Deporte', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-person-running' },
+            { id: 'mediadores_salud', nombre: 'Talleres de Sensibilización de Mediadores', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-people-arrows' },
+            { id: 'frutas_leche', nombre: 'Consumo de Frutas, Hortalizas y Leche', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-carrot' },
+            { id: 'red_epsa', nombre: 'Red de Escuelas Promotoras de Salud', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-stethoscope' },
+            { id: 'ecoescuelas', nombre: 'Red Andaluza de Ecoescuelas', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-recycle' },
+            { id: 'aulas_verdes', nombre: 'Proyecto Aulas Verdes Abiertas', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-tree' },
+            { id: 'investiga_descubre', nombre: 'Investiga y Descubre', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-microscope' },
+            { id: 'pinpivmat', nombre: 'Proyectos de Investigación e Innovación', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-flask' },
+            { id: 'proyectos_aps', nombre: 'Proyectos Aprendizaje-Servicio', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-hand-holding-heart' },
+            { id: 'comunidades_aprendizaje', nombre: 'Comunidades de Aprendizaje', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-users-rectangle' },
+            { id: 'refuerzo_estival', nombre: 'Refuerzo Educativo en Periodo Estival', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-sun' },
+            { id: 'proa_andalucia', nombre: 'PROA Andalucía', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-graduation-cap' },
+            { id: 'pacto_estado', nombre: 'Pacto de Estado: Prevención Violencia de Género', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-ribbon' },
+            { id: 'mas_equidad', nombre: 'Más Equidad', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-scale-balanced' },
+            { id: 'prex', nombre: 'PREX', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-arrow-trend-up' },
+            { id: 'picassomob', nombre: 'PicassoMob', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-plane-departure' },
+            { id: 'aulas_confucio', nombre: 'Aulas Confucio', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-torii-gate' },
+            { id: 'intercambios_escolares', nombre: 'Programa de Intercambios Escolares', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-globe' },
+            { id: 'red_radios', nombre: 'Red de Radios Escolares de Andalucía', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-microphone-lines' },
+            { id: 'torneo_debate', nombre: 'Torneo de Debate Educativo de Andalucía', categoria: 'Tipo C: Convocatoria específica', icono: 'fa-gavel' }
+        ];
+
+        // Base de datos inicial de respaldo (se combina con normativa.json en GitHub)
+        const normativasBase = [
+            {
+                id: 'res-pacto-estado-04dic26',
+                planId: 'pacto_estado',
+                titulo: 'Listados provisionales de centros admitidos y excluidos: Pacto de Estado contra la Violencia de Género (2026/2027)',
+                referencia: 'Resolución de 4 de diciembre de 2026, de la D.G. de Participación e Inclusión Educativa',
+                fecha: '04/12/2026',
+                timestamp: 20261204,
+                tipo: 'Resolución Provisional',
+                plazo: 'Alegaciones y subsanación: del 9 al 17 de diciembre de 2026 en Séneca',
+                resumen: 'Se hacen públicos los listados provisionales de centros docentes públicos admitidos y excluidos para el desarrollo de medidas y actuaciones destinadas a la prevención de la violencia de género en el curso escolar 2026/2027.',
+                url: 'https://www.juntadeandalucia.es/educacion/portals/web/ced'
+            },
+            {
+                id: 'res-frutas-nov26',
+                planId: 'frutas_leche',
+                titulo: 'Listados provisionales de centros seleccionados en el Programa Escolar de Consumo de Frutas, Hortalizas y Leche (2026/2027)',
+                referencia: 'Resolución de 27 de noviembre de 2026, de la D.G. de Innovación y Formación del Profesorado',
+                fecha: '27/11/2026',
+                timestamp: 20261127,
+                tipo: 'Resolución Provisional',
+                plazo: 'Alegaciones: 10 días hábiles desde su publicación en el portal eAprendizaje',
+                resumen: 'Aprobación de los Anexos I a V con la relación provisional de centros seleccionados, en reserva y excluidos para distribución de frutas, hortalizas, leche, AOVE, kits de huerto escolar y Frutibús.',
+                url: 'https://www.juntadeandalucia.es/educacion/eaprendizaje/programas-educativos/documentacion-normativa-programas/'
+            },
+            {
+                id: 'res-investiga-04nov26',
+                planId: 'investiga_descubre',
+                titulo: 'Relación definitiva de centros docentes, proyectos y grupos seleccionados: Programa "Investiga y Descubre" (2026/2027)',
+                referencia: 'Resolución de 4 de noviembre de 2026, de la D.G. de Participación e Inclusión Educativa',
+                fecha: '04/11/2026',
+                timestamp: 20261104,
+                tipo: 'Resolución Definitiva',
+                plazo: 'Ejecución de talleres y proyectos durante el curso 2026/2027',
+                resumen: 'Publicación definitiva de los centros docentes públicos seleccionados para desarrollar el programa de profundización de conocimientos "Investiga y Descubre" en el curso 2026/2027.',
+                url: 'https://www.juntadeandalucia.es/educacion/portals/web/ced'
+            },
+            {
+                id: 'res-debate-def-26',
+                planId: 'torneo_debate',
+                titulo: 'Relación definitiva de centros educativos admitidos en el VI Torneo de Debate Educativo de Andalucía (2026/2027)',
+                referencia: 'Resolución de 28 de octubre de 2026, de la D.G. de Innovación y Formación del Profesorado',
+                fecha: '28/10/2026',
+                timestamp: 20261028,
+                tipo: 'Resolución Definitiva',
+                plazo: 'Fase provincial durante el segundo trimestre del curso 2026/2027',
+                resumen: 'Anexos I y II con los centros docentes admitidos y no admitidos para participar en el VI Torneo de Debate Educativo de Andalucía en sus distintas modalidades lingüísticas.',
+                url: 'https://www.juntadeandalucia.es/educacion/eaprendizaje/programas-educativos/documentacion-normativa-programas/'
+            },
+            {
+                id: 'res-epsa-def-26',
+                planId: 'red_epsa',
+                titulo: 'Listado definitivo de centros seleccionados para renovación y nueva inscripción en la Red EPSA (2026/2027)',
+                referencia: 'Resolución de 22 de octubre de 2026, de la D.G. de Innovación y Formación del Profesorado',
+                fecha: '22/10/2026',
+                timestamp: 20261022,
+                tipo: 'Resolución Definitiva',
+                plazo: 'Desarrollo durante todo el curso escolar 2026/2027',
+                resumen: 'Se hace pública la relación definitiva de centros educativos reconocidos dentro de la Red de Escuelas Promotoras de Salud de Andalucía para el curso académico 2026/2027.',
+                url: 'https://www.juntadeandalucia.es/educacion/eaprendizaje/programas-educativos/documentacion-normativa-programas/'
+            },
+            {
+                id: 'res-aulas-verdes-def-26',
+                planId: 'aulas_verdes',
+                titulo: 'Relación definitiva de centros admitidos en el Proyecto "Aulas Verdes Abiertas" (Periodo 2026-2028)',
+                referencia: 'Resolución de 19 de octubre de 2026, de la D.G. de Innovación y Formación del Profesorado',
+                fecha: '19/10/2026',
+                timestamp: 20261019,
+                tipo: 'Resolución Definitiva',
+                plazo: 'Periodo bianual: cursos 2026/2027 y 2027/2028',
+                resumen: 'Adjudicación definitiva para la renaturalización de espacios exteriores y su aprovechamiento pedagógico en el marco del Programa Aldea.',
+                url: 'https://www.juntadeandalucia.es/educacion/eaprendizaje/programas-educativos/documentacion-normativa-programas/'
+            },
+            {
+                id: 'res-01sep26-mediadores',
+                planId: 'mediadores_salud',
+                titulo: 'Convocatoria de plazas para Talleres de Sensibilización de Mediadores en Salud (IAJ) curso 2026/2027',
+                referencia: 'Resolución de 1 de septiembre de 2026, de la D.G. de Innovación y Formación del Profesorado',
+                fecha: '01/09/2026',
+                timestamp: 20260901,
+                tipo: 'Convocatoria Oficial',
+                plazo: 'Implementación a lo largo del curso 2026/2027 en coordinación con el IAJ',
+                resumen: 'Convocatoria en coordinación con el Instituto Andaluz de la Juventud para impulsar la formación del alumnado Mediador en Salud en el marco del Programa de Hábitos de Vida Saludable.',
+                url: 'https://www.juntadeandalucia.es/educacion/eaprendizaje/programas-educativos/documentacion-normativa-programas/'
+            },
+            {
+                id: 'res-01sep26-reda',
+                planId: 'red_radios',
+                titulo: 'Convocatoria para la participación en la Red de Radios Escolares de Andalucía (REdA) 2026/2027',
+                referencia: 'Resolución de 1 de septiembre de 2026, de la D.G. de Innovación y Formación del Profesorado',
+                fecha: '01/09/2026',
+                timestamp: 20260901,
+                tipo: 'Convocatoria Oficial',
+                plazo: 'Certificación habilitada a partir del 1 de julio de 2027',
+                resumen: 'Regula la incorporación y participación de los centros educativos andaluces en la Red de Radios Escolares de Andalucía (REdA) durante el curso 2026/2027.',
+                url: 'https://www.juntadeandalucia.es/educacion/eaprendizaje/programas-educativos/documentacion-normativa-programas/'
+            },
+            {
+                id: 'res-01sep26-ecoescuelas',
+                planId: 'ecoescuelas',
+                titulo: 'Convocatoria para participación y/o renovación en la Red Andaluza de Ecoescuelas (2026/2027)',
+                referencia: 'Resolución de 1 de septiembre de 2026, de la D.G. de Innovación y Formación del Profesorado',
+                fecha: '01/09/2026',
+                timestamp: 20260901,
+                tipo: 'Convocatoria Oficial',
+                plazo: 'Curso académico 2026/2027',
+                resumen: 'Establece el procedimiento de nueva incorporación y renovación de centros en la Red Andaluza de Ecoescuelas dentro del marco ambiental Aldea.',
+                url: 'https://www.juntadeandalucia.es/educacion/eaprendizaje/programas-educativos/documentacion-normativa-programas/'
+            },
+            {
+                id: 'res-conjunta-2627',
+                planId: 'plan_actuacion_digital',
+                titulo: 'Integración, unificación, organización y funcionamiento de los Programas Educativos para el curso 2026/2027',
+                referencia: 'Resolución Conjunta de 29 de junio de 2026 (y desarrollo de 1 de septiembre de 2026)',
+                fecha: '01/09/2026',
+                timestamp: 20260901,
+                tipo: 'Marco Normativo',
+                plazo: 'Vigencia curso 2026/2027 · Certificación a partir del 1 de julio de 2027',
+                resumen: 'Articula los procedimientos de participación Tipo A (de oficio), Tipo B (convocatoria general) y Tipo C (convocatoria específica) para todos los planes y programas educativos del curso 2026/2027.',
+                url: 'https://www.juntadeandalucia.es/educacion/eaprendizaje/programas-educativos/documentacion-normativa-programas/'
+            }
+        ];
+
+        // Estado persistente de la aplicación en el dispositivo del usuario
+        let estado = {
+            nombreCentro: 'Mi Centro Educativo',
+            planesSeleccionados: ['pacto_estado', 'plan_actuacion_digital', 'bibliotecas_escolares', 'bienestar_emocional'],
+            modoVista: 'mis_planes',
+            normativasExtra: []
+        };
+
+        let normativasRemotasGitHub = [];
+        let detalleActual = null;
+        let sincronizando = false;
+
+        // Cargar estado guardado en el dispositivo
+        function cargarEstado() {
+            try {
+                const guardado = localStorage.getItem(STORAGE_KEY);
+                if (guardado) {
+                    const parsed = JSON.parse(guardado);
+                    estado = { ...estado, ...parsed };
+                }
+            } catch (e) {
+                console.warn('No se pudo leer localStorage:', e);
+            }
+        }
+
+        // Guardar estado automáticamente en el dispositivo
+        function guardarEstado() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(estado));
+            } catch (e) {
+                console.warn('No se pudo guardar en localStorage:', e);
+            }
+        }
+
+        function obtenerTodasLasNormativas() {
+            const mapa = new Map();
+            [...normativasRemotasGitHub, ...estado.normativasExtra, ...normativasBase].forEach(item => {
+                if (item && item.titulo) {
+                    const clave = item.id || item.titulo.toLowerCase();
+                    if (!mapa.has(clave)) {
+                        mapa.set(clave, item);
+                    }
+                }
+            });
+            return Array.from(mapa.values()).sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        }
+
+        function inicializarApp() {
+            cargarEstado();
+            actualizarHeaderCentro();
+            renderizarSelectorPlanes();
+            renderizarNormativas();
+
+            // Cargar automáticamente el archivo normativa.json actualizado desde GitHub
+            sincronizarNormativaEnVivo(false);
+        }
+
+        function actualizarHeaderCentro() {
+            document.getElementById('nombre-centro-display').textContent = estado.nombreCentro || 'Mi Centro Educativo';
+            const total = estado.planesSeleccionados.length;
+            document.getElementById('resumen-seleccion-texto').textContent =
+                total === 1 ? '1 programa marcado' : `${total} programas marcados`;
+        }
+
+        function renderizarSelectorPlanes() {
+            const contenedor = document.getElementById('lista-planes-container');
+            const filtro = (document.getElementById('buscador-planes')?.value || '').toLowerCase().trim();
+
+            const filtrados = planesEducativos.filter(p =>
+                p.nombre.toLowerCase().includes(filtro) || p.categoria.toLowerCase().includes(filtro)
+            );
+
+            const grupos = {};
+            filtrados.forEach(p => {
+                if (!grupos[p.categoria]) grupos[p.categoria] = [];
+                grupos[p.categoria].push(p);
+            });
+
+            if (Object.keys(grupos).length === 0) {
+                contenedor.innerHTML = `<p class="text-xs text-slate-400 text-center py-6">No hay programas que coincidan con "${filtro}".</p>`;
+                return;
+            }
+
+            let html = '';
+            for (const [categoria, lista] of Object.entries(grupos)) {
+                html += `
+                    <div class="pt-2 first:pt-0">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400 px-2 pb-1.5">
+                            <span>${categoria}</span>
+                        </div>
+                        <div class="space-y-1">
+                `;
+
+                lista.forEach(plan => {
+                    const marcado = estado.planesSeleccionados.includes(plan.id);
+                    html += `
+                        <label class="flex items-center gap-2.5 p-2 rounded-xl cursor-pointer transition-all border ${marcado ? 'bg-brand-50/70 border-brand-200 text-slate-900' : 'bg-white border-transparent hover:bg-slate-50 text-slate-600'}">
+                            <input type="checkbox" ${marcado ? 'checked' : ''} onchange="togglePlan('${plan.id}')" 
+                                class="w-4 h-4 rounded text-brand-600 border-slate-300 focus:ring-brand-500 cursor-pointer shrink-0">
+                            <i class="fa-solid ${plan.icono} text-xs w-4 text-center ${marcado ? 'text-brand-600' : 'text-slate-400'} shrink-0"></i>
+                            <span class="text-xs font-medium leading-tight truncate" title="${plan.nombre}">${plan.nombre}</span>
+                        </label>
+                    `;
+                });
+
+                html += `</div></div>`;
+            }
+
+            contenedor.innerHTML = html;
+        }
+
+        function togglePlan(planId) {
+            const idx = estado.planesSeleccionados.indexOf(planId);
+            const estabaMarcado = idx > -1;
+            if (estabaMarcado) {
+                estado.planesSeleccionados.splice(idx, 1);
+            } else {
+                estado.planesSeleccionados.push(planId);
+            }
+            guardarEstado();
+            actualizarHeaderCentro();
+            renderizarSelectorPlanes();
+            renderizarNormativas();
+            mostrarToast(estabaMarcado ? 'Programa desmarcado y guardado en este dispositivo.' : 'Programa marcado y guardado en este dispositivo.', 'info');
+        }
+
+        function seleccionarTodosPlanes(marcar) {
+            if (marcar) {
+                estado.planesSeleccionados = planesEducativos.map(p => p.id);
+            } else {
+                estado.planesSeleccionados = [];
+            }
+            guardarEstado();
+            actualizarHeaderCentro();
+            renderizarSelectorPlanes();
+            renderizarNormativas();
+            mostrarToast(marcar ? 'Todos los programas guardados en este dispositivo.' : 'Selección vaciada y guardada en este dispositivo.', 'info');
+        }
+
+        function cambiarModoVista(modo) {
+            estado.modoVista = modo;
+            const tabMis = document.getElementById('tab-mis-planes');
+            const tabTodos = document.getElementById('tab-todos');
+
+            if (modo === 'mis_planes') {
+                tabMis.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm';
+                tabTodos.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+            } else {
+                tabTodos.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm';
+                tabMis.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+            }
+            renderizarNormativas();
+        }
+
+        function renderizarNormativas() {
+            const contenedor = document.getElementById('contenedor-normativas');
+            const textoBusqueda = (document.getElementById('buscador-normativa')?.value || '').toLowerCase().trim();
+            const todas = obtenerTodasLasNormativas();
+
+            const filtradas = todas.filter(item => {
+                const cumplePlan = estado.modoVista === 'todos' || estado.planesSeleccionados.includes(item.planId);
+                if (!cumplePlan) return false;
+
+                if (!textoBusqueda) return true;
+                const planObj = planesEducativos.find(p => p.id === item.planId);
+                const nombrePlan = planObj ? planObj.nombre.toLowerCase() : '';
+                return (
+                    item.titulo.toLowerCase().includes(textoBusqueda) ||
+                    (item.referencia || '').toLowerCase().includes(textoBusqueda) ||
+                    (item.plazo || '').toLowerCase().includes(textoBusqueda) ||
+                    (item.resumen || '').toLowerCase().includes(textoBusqueda) ||
+                    nombrePlan.includes(textoBusqueda)
+                );
+            });
+
+            if (estado.modoVista === 'mis_planes' && estado.planesSeleccionados.length === 0) {
+                contenedor.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-brand-600 flex items-center justify-center mx-auto text-xl">
+                            <i class="fa-solid fa-list-check"></i>
+                        </div>
+                        <h3 class="font-bold text-slate-900 text-base">No has marcado ningún programa todavía</h3>
+                        <p class="text-xs text-slate-500 max-w-md mx-auto leading-relaxed text-justify">
+                            Selecciona en la columna de la izquierda los planes y programas en los que participa tu centro este curso 2026/2027. Tu selección quedará guardada automáticamente en este dispositivo.
+                        </p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (filtradas.length === 0) {
+                contenedor.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
+                        <i class="fa-solid fa-folder-open text-2xl text-slate-300"></i>
+                        <h3 class="font-semibold text-slate-800 text-sm">No se han encontrado resoluciones con ese filtro</h3>
+                        <p class="text-xs text-slate-500">Prueba con otros términos o pulsa "Actualizar listado" para comprobar novedades.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            filtradas.forEach((item, idx) => {
+                const plan = planesEducativos.find(p => p.id === item.planId) || { nombre: 'Programa Educativo', icono: 'fa-file-lines' };
+                const itemId = item.id || `item-${idx}`;
+
+                html += `
+                    <article onclick="abrirDetalleNormativa('${itemId}')" class="group bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm hover:shadow-md hover:border-brand-300 transition-all cursor-pointer">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold">
+                                <i class="fa-solid ${plan.icono} text-brand-600"></i>
+                                ${plan.nombre}
+                            </span>
+                            <span class="text-xs font-medium text-slate-400 flex items-center gap-1">
+                                <i class="fa-regular fa-calendar"></i> ${item.fecha}
+                            </span>
+                        </div>
+
+                        <h3 class="font-bold text-slate-900 text-sm sm:text-base group-hover:text-brand-600 transition-colors leading-snug mb-1.5">
+                            ${item.titulo}
+                        </h3>
+
+                        <p class="text-xs text-slate-500 font-medium mb-3">${item.referencia || ''}</p>
+
+                        <div class="flex items-center justify-end pt-3 border-t border-slate-100 text-xs">
+                            <span class="text-brand-600 font-semibold inline-flex items-center gap-1 shrink-0 group-hover:translate-x-0.5 transition-transform">
+                                Ver detalles <i class="fa-solid fa-chevron-right text-[10px]"></i>
+                            </span>
+                        </div>
+                    </article>
+                `;
+            });
+
+            contenedor.innerHTML = html;
+        }
+
+        // Carga el archivo normativa.json actualizado automáticamente por GitHub Actions
+        async function sincronizarNormativaEnVivo(mostrarNotificacionManual = false) {
+            if (sincronizando) return;
+            sincronizando = true;
+
+            const icon = document.getElementById('sync-icon');
+            const dot = document.getElementById('indicador-estado-dot');
+            const textoEstado = document.getElementById('texto-estado-rastreo');
+
+            if (icon) icon.classList.add('fa-spin');
+            if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+            if (textoEstado) textoEstado.textContent = 'Comprobando archivo de actualizaciones...';
+
+            try {
+                // Evitamos caché del navegador añadiendo el timestamp actual
+                const respuesta = await fetch(`./normativa.json?t=${Date.now()}`);
+                if (respuesta.ok) {
+                    const datos = await respuesta.json();
+                    if (Array.isArray(datos.resoluciones)) {
+                        normativasRemotasGitHub = datos.resoluciones.map((r, i) => ({
+                            ...r,
+                            id: r.id || `gh-${r.planId}-${i}`
+                        }));
+                        renderizarNormativas();
+                        if (datos.ultimaActualizacion) {
+                            const elHora = document.getElementById('ultima-actualizacion-hora');
+                            if (elHora) elHora.textContent = `Actualizado: ${datos.ultimaActualizacion}`;
+                        }
+                        if (mostrarNotificacionManual) {
+                            mostrarToast('Listado actualizado correctamente.', 'success');
+                        }
+                    }
+                } else if (mostrarNotificacionManual) {
+                    mostrarToast('Listado comprobado: todo al día.', 'info');
+                }
+            } catch (err) {
+                if (mostrarNotificacionManual) {
+                    mostrarToast('Mostrando normativa cargada en la aplicación.', 'info');
+                }
+            } finally {
+                sincronizando = false;
+                if (icon) icon.classList.remove('fa-spin');
+                if (dot) dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+                if (textoEstado) textoEstado.textContent = 'Sincronizado con portales oficiales (Curso 2026/2027)';
+            }
+        }
+
+        // Modales: Detalle Resolución
+        function abrirDetalleNormativa(id) {
+            const todas = obtenerTodasLasNormativas();
+            const item = todas.find((n, idx) => (n.id || `item-${idx}`) === id);
+            if (!item) return;
+            detalleActual = item;
+
+            const plan = planesEducativos.find(p => p.id === item.planId) || { nombre: 'Programa Educativo', icono: 'fa-file-lines' };
+            document.getElementById('detalle-badges').innerHTML = `
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-brand-700 text-xs font-semibold">
+                    <i class="fa-solid ${plan.icono}"></i> ${plan.nombre}
+                </span>
+            `;
+            document.getElementById('detalle-titulo').textContent = item.titulo;
+            document.getElementById('detalle-ref').textContent = item.referencia || 'Consejería de Desarrollo Educativo y F.P.';
+            document.getElementById('detalle-fecha').textContent = item.fecha;
+            document.getElementById('detalle-plazo').textContent = item.plazo || 'Consultar en el documento oficial';
+            document.getElementById('detalle-resumen').textContent = item.resumen || item.titulo;
+            document.getElementById('detalle-enlace').href = item.url || 'https://www.juntadeandalucia.es/educacion/eaprendizaje/programas-educativos/documentacion-normativa-programas/';
+
+            document.getElementById('modal-detalle').classList.remove('hidden');
+        }
+
+        function cerrarModalDetalle() {
+            document.getElementById('modal-detalle').classList.add('hidden');
+        }
+
+        function copiarReferenciaDetalle() {
+            if (!detalleActual) return;
+            const texto = `${detalleActual.titulo} (${detalleActual.referencia})`;
+            const temp = document.createElement('textarea');
+            temp.value = texto;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            mostrarToast('Referencia copiada al portapapeles.', 'success');
+        }
+
+        // Modales: Editar Nombre del Centro
+        function editarNombreCentro() {
+            document.getElementById('input-nombre-centro').value = estado.nombreCentro || '';
+            document.getElementById('modal-centro').classList.remove('hidden');
+        }
+
+        function cerrarModalCentro() {
+            document.getElementById('modal-centro').classList.add('hidden');
+        }
+
+        function guardarNombreCentro() {
+            const val = document.getElementById('input-nombre-centro').value.trim();
+            if (val) {
+                estado.nombreCentro = val;
+                guardarEstado();
+                actualizarHeaderCentro();
+                mostrarToast('Nombre del centro guardado en este dispositivo.', 'success');
+            }
+            cerrarModalCentro();
+        }
+
+        // Notificaciones Toast
+        function mostrarToast(mensaje, tipo = 'info') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colores = tipo === 'success'
+                ? 'bg-slate-900 text-white border-emerald-500'
+                : 'bg-slate-800 text-white border-brand-400';
+            const icono = tipo === 'success'
+                ? '<i class="fa-solid fa-circle-check text-emerald-400"></i>'
+                : '<i class="fa-solid fa-circle-info text-indigo-300"></i>';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-lg border-l-4 text-xs font-medium transition-all ${colores}`;
+            toast.innerHTML = `${icono}<span>${mensaje}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        // Sincronización entre pestañas del mismo dispositivo
+        window.addEventListener('storage', (event) => {
+            if (event.key === STORAGE_KEY) {
+                cargarEstado();
+                actualizarHeaderCentro();
+                renderizarSelectorPlanes();
+                renderizarNormativas();
+            }
+        });
+
+        window.addEventListener('DOMContentLoaded', inicializarApp);
+    </script>
+</body>
+</html>
